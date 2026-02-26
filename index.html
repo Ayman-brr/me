@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AYMAN_BRR11</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neon-cyan: #00f5ff;
+    --neon-pink: #ff006e;
+    --neon-yellow: #ffd60a;
+    --dark: #050508;
+    --panel: #0a0a10;
+    --grid-color: rgba(0,245,255,0.04);
+    --rust: #8b3a1e;
+    --steel: #1a1a24;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: #c8d6e0;
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* custom cursor */
+  #cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--neon-cyan);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.05s;
+    mix-blend-mode: screen;
+  }
+  #cursor-trail {
+    position: fixed;
+    width: 30px; height: 30px;
+    border: 1px solid var(--neon-pink);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: left 0.12s ease, top 0.12s ease;
+    mix-blend-mode: screen;
+  }
+
+  /* scanlines overlay */
+  body::before {
+    content:'';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.15) 2px,
+      rgba(0,0,0,0.15) 4px
+    );
+    pointer-events: none;
+    z-index: 8000;
+    animation: scanroll 8s linear infinite;
+  }
+
+  @keyframes scanroll {
+    0% { background-position: 0 0; }
+    100% { background-position: 0 100px; }
+  }
+
+  /* grid bg */
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid-color) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* noise */
+  .noise {
+    position: fixed;
+    inset: 0;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 7000;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 40px;
+    background: rgba(5,5,8,0.85);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(0,245,255,0.12);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 4px;
+    color: var(--neon-cyan);
+    text-shadow: 0 0 12px var(--neon-cyan);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: rgba(200,214,224,0.5);
+    text-decoration: none;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: color 0.2s, text-shadow 0.2s;
+  }
+  .nav-links a:hover {
+    color: var(--neon-cyan);
+    text-shadow: 0 0 8px var(--neon-cyan);
+  }
+
+  /* ===== HERO ===== */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 10;
+    padding: 100px 40px 60px;
+  }
+
+  .hero-inner {
+    max-width: 1100px;
+    width: 100%;
+  }
+
+  .hero-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 5px;
+    color: var(--neon-pink);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.2s forwards;
+  }
+
+  .hero-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 14vw, 13rem);
+    line-height: 0.88;
+    color: #fff;
+    position: relative;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.4s forwards;
+  }
+
+  .hero-name span.glitch {
+    position: relative;
+    display: inline-block;
+    color: var(--neon-cyan);
+    text-shadow:
+      0 0 20px var(--neon-cyan),
+      0 0 60px rgba(0,245,255,0.3);
+    animation: glitch 4s infinite;
+  }
+
+  @keyframes glitch {
+    0%,94%,100% { clip-path: none; transform: none; }
+    95% {
+      clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%);
+      transform: translate(-4px, 2px);
+      color: var(--neon-pink);
+    }
+    97% {
+      clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+      transform: translate(4px, -2px);
+      color: var(--neon-yellow);
+    }
+  }
+
+  .hero-sub {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(1rem, 2.5vw, 1.55rem);
+    font-weight: 300;
+    color: rgba(200,214,224,0.55);
+    margin-top: 20px;
+    letter-spacing: 2px;
+    max-width: 600px;
+    line-height: 1.5;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.7s forwards;
+  }
+
+  .hero-sub a {
+    color: var(--neon-pink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--neon-pink);
+    transition: text-shadow 0.2s;
+  }
+  .hero-sub a:hover { text-shadow: 0 0 10px var(--neon-pink); }
+
+  .hero-cta {
+    margin-top: 40px;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.7s 1s forwards;
+  }
+
+  .btn {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 12px 28px;
+    text-decoration: none;
+    border: 1px solid var(--neon-cyan);
+    color: var(--neon-cyan);
+    position: relative;
+    overflow: hidden;
+    transition: color 0.3s;
+    cursor: none;
+  }
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--neon-cyan);
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+    z-index: -1;
+  }
+  .btn:hover::before { transform: translateX(0); }
+  .btn:hover { color: var(--dark); }
+
+  .btn.pink {
+    border-color: var(--neon-pink);
+    color: var(--neon-pink);
+  }
+  .btn.pink::before { background: var(--neon-pink); }
+
+  /* scroll indicator */
+  .scroll-hint {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    opacity: 0;
+    animation: fadeUp 1s 1.4s forwards;
+  }
+  .scroll-hint span {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 4px;
+    color: rgba(200,214,224,0.3);
+  }
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--neon-cyan), transparent);
+    animation: scrollPulse 1.5s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%,100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.3); }
+  }
+
+  /* counter strip */
+  .counter-strip {
+    position: relative;
+    z-index: 10;
+    border-top: 1px solid rgba(0,245,255,0.1);
+    border-bottom: 1px solid rgba(0,245,255,0.1);
+    background: var(--steel);
+    padding: 28px 0;
+    overflow: hidden;
+  }
+  .counter-strip::before {
+    content:'';
+    position:absolute;
+    top:0; left:0; right:0; height:1px;
+    background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+  }
+
+  .strip-inner {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 0 40px;
+  }
+
+  .stat-item {
+    text-align: center;
+    position: relative;
+  }
+  .stat-item::after {
+    content: '//';
+    position: absolute;
+    right: -22px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(0,245,255,0.2);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+  }
+  .stat-item:last-child::after { display: none; }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    color: var(--neon-cyan);
+    text-shadow: 0 0 15px rgba(0,245,255,0.5);
+    display: block;
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 3px;
+    color: rgba(200,214,224,0.4);
+    text-transform: uppercase;
+    margin-top: 4px;
+    display: block;
+  }
+
+  /* ===== SECTIONS ===== */
+  section {
+    position: relative;
+    z-index: 10;
+    padding: 100px 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 6px;
+    color: var(--neon-pink);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::before {
+    content:'';
+    display: inline-block;
+    width: 30px; height:1px;
+    background: var(--neon-pink);
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 5.5rem);
+    line-height: 1;
+    margin-bottom: 50px;
+    color: #fff;
+  }
+
+  /* ===== ABOUT ===== */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+
+  .about-text p {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: rgba(200,214,224,0.7);
+    margin-bottom: 20px;
+    font-weight: 300;
+  }
+  .about-text p strong {
+    color: var(--neon-cyan);
+    font-weight: 500;
+  }
+
+  .about-panel {
+    background: var(--panel);
+    border: 1px solid rgba(0,245,255,0.08);
+    padding: 32px;
+    position: relative;
+  }
+  .about-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: linear-gradient(to bottom, var(--neon-cyan), transparent);
+  }
+  .about-panel::after {
+    content: 'SYS_ID::AYM-01';
+    position: absolute;
+    top: 12px; right: 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 2px;
+    color: rgba(0,245,255,0.25);
+  }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-key {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: rgba(200,214,224,0.3);
+    text-transform: uppercase;
+  }
+  .info-val {
+    font-size: 0.95rem;
+    color: var(--neon-yellow);
+    font-weight: 500;
+    letter-spacing: 1px;
+  }
+
+  /* ===== WHAT I DO cards ===== */
+  .work-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2px;
+  }
+
+  .work-card {
+    background: var(--panel);
+    border: 1px solid rgba(255,255,255,0.04);
+    padding: 36px 32px;
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+    transition: border-color 0.3s;
+  }
+  .work-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .work-card:nth-child(1)::before { background: radial-gradient(circle at 50% 0%, rgba(0,245,255,0.07), transparent 70%); }
+  .work-card:nth-child(2)::before { background: radial-gradient(circle at 50% 0%, rgba(255,0,110,0.07), transparent 70%); }
+  .work-card:nth-child(3)::before { background: radial-gradient(circle at 50% 0%, rgba(255,214,10,0.07), transparent 70%); }
+  .work-card:nth-child(4)::before { background: radial-gradient(circle at 50% 0%, rgba(0,245,255,0.07), transparent 70%); }
+
+  .work-card:hover::before { opacity: 1; }
+  .work-card:nth-child(1):hover { border-color: rgba(0,245,255,0.3); }
+  .work-card:nth-child(2):hover { border-color: rgba(255,0,110,0.3); }
+  .work-card:nth-child(3):hover { border-color: rgba(255,214,10,0.3); }
+  .work-card:nth-child(4):hover { border-color: rgba(0,245,255,0.3); }
+
+  .card-icon {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    line-height: 1;
+    margin-bottom: 16px;
+  }
+  .card-icon.c { color: var(--neon-cyan); text-shadow: 0 0 20px rgba(0,245,255,0.4); }
+  .card-icon.p { color: var(--neon-pink); text-shadow: 0 0 20px rgba(255,0,110,0.4); }
+  .card-icon.y { color: var(--neon-yellow); text-shadow: 0 0 20px rgba(255,214,10,0.4); }
+
+  .card-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+  .card-body {
+    font-size: 0.95rem;
+    color: rgba(200,214,224,0.55);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .card-badge {
+    display: inline-block;
+    margin-top: 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    padding: 4px 10px;
+    border: 1px solid;
+    text-transform: uppercase;
+  }
+  .card-badge.c { border-color: rgba(0,245,255,0.3); color: var(--neon-cyan); }
+  .card-badge.p { border-color: rgba(255,0,110,0.3); color: var(--neon-pink); }
+  .card-badge.y { border-color: rgba(255,214,10,0.3); color: var(--neon-yellow); }
+
+  /* ===== MEME page highlight ===== */
+  .meme-block {
+    margin: 80px 0;
+    background: var(--panel);
+    border: 1px solid rgba(255,0,110,0.15);
+    padding: 50px;
+    position: relative;
+    overflow: hidden;
+  }
+  .meme-block::before {
+    content: 'LOL.EXE';
+    position: absolute;
+    right: -20px;
+    top: 50%;
+    transform: translateY(-50%) rotate(90deg);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 8rem;
+    color: rgba(255,0,110,0.04);
+    letter-spacing: 20px;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .meme-inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 40px;
+    align-items: center;
+  }
+  .meme-text h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    color: var(--neon-pink);
+    text-shadow: 0 0 20px rgba(255,0,110,0.4);
+    margin-bottom: 12px;
+    letter-spacing: 2px;
+  }
+  .meme-text p {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: rgba(200,214,224,0.6);
+    font-weight: 300;
+  }
+  .meme-count {
+    text-align: center;
+    border: 1px solid rgba(255,0,110,0.2);
+    padding: 28px 36px;
+    position: relative;
+  }
+  .meme-count .big {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    color: var(--neon-pink);
+    text-shadow: 0 0 20px rgba(255,0,110,0.5);
+    display: block;
+    line-height: 1;
+  }
+  .meme-count .small {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 3px;
+    color: rgba(200,214,224,0.35);
+    text-transform: uppercase;
+    margin-top: 6px;
+    display: block;
+  }
+
+  /* ===== SKILLS terminal ===== */
+  .terminal {
+    background: #07070d;
+    border: 1px solid rgba(0,245,255,0.15);
+    padding: 0;
+    font-family: 'Share Tech Mono', monospace;
+    position: relative;
+  }
+  .terminal-bar {
+    background: rgba(0,245,255,0.07);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(0,245,255,0.1);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.r { background: var(--neon-pink); }
+  .dot.y { background: var(--neon-yellow); }
+  .dot.g { background: #00ff88; }
+  .terminal-title {
+    font-size: 0.6rem;
+    letter-spacing: 3px;
+    color: rgba(200,214,224,0.3);
+    margin-left: 8px;
+  }
+  .terminal-body {
+    padding: 24px 28px;
+    line-height: 2;
+  }
+  .t-line {
+    font-size: 0.78rem;
+    color: rgba(200,214,224,0.7);
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .t-line .prompt { color: var(--neon-cyan); }
+  .t-line .cmd { color: #fff; }
+  .t-line .out { color: rgba(200,214,224,0.45); }
+  .t-line .ok { color: #00ff88; }
+  .t-line .warn { color: var(--neon-yellow); }
+
+  /* cursor blink */
+  .blink {
+    display: inline-block;
+    width: 7px; height: 14px;
+    background: var(--neon-cyan);
+    animation: blink 1s step-end infinite;
+    vertical-align: middle;
+    margin-left: 4px;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* ===== PASSION PROJECT ===== */
+  .project-feature {
+    border: 1px solid rgba(255,214,10,0.12);
+    background: var(--panel);
+    padding: 50px;
+    position: relative;
+    overflow: hidden;
+  }
+  .project-feature::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(255,214,10,0.06), transparent);
+    pointer-events: none;
+  }
+  .project-feature h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.8rem;
+    color: var(--neon-yellow);
+    text-shadow: 0 0 18px rgba(255,214,10,0.3);
+    margin-bottom: 6px;
+    letter-spacing: 3px;
+  }
+  .project-feature .codename {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 4px;
+    color: rgba(255,214,10,0.4);
+    margin-bottom: 20px;
+  }
+  .project-feature p {
+    font-size: 1rem;
+    color: rgba(200,214,224,0.6);
+    line-height: 1.8;
+    font-weight: 300;
+    max-width: 680px;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 24px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: var(--neon-yellow);
+    border: 1px solid rgba(255,214,10,0.25);
+    padding: 6px 14px;
+    text-transform: uppercase;
+  }
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--neon-yellow);
+    box-shadow: 0 0 6px var(--neon-yellow);
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+
+  /* ===== MARQUEE ===== */
+  .marquee-wrap {
+    position: relative;
+    z-index: 10;
+    overflow: hidden;
+    border-top: 1px solid rgba(255,255,255,0.04);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    background: var(--steel);
+    padding: 14px 0;
+  }
+  .marquee-track {
+    display: flex;
+    gap: 60px;
+    animation: marquee 20s linear infinite;
+    white-space: nowrap;
+    width: max-content;
+  }
+  .marquee-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 6px;
+    color: rgba(200,214,224,0.2);
+  }
+  .marquee-item.accent { color: var(--neon-cyan); }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ===== CONTACT / FOOTER ===== */
+  .contact-block {
+    text-align: center;
+    padding: 100px 40px;
+    position: relative;
+    z-index: 10;
+    border-top: 1px solid rgba(0,245,255,0.07);
+  }
+  .contact-block h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 16px;
+  }
+  .contact-block h2 span {
+    color: var(--neon-cyan);
+    text-shadow: 0 0 30px rgba(0,245,255,0.5);
+  }
+  .contact-block p {
+    color: rgba(200,214,224,0.4);
+    font-size: 1rem;
+    letter-spacing: 2px;
+    margin-bottom: 36px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .social-links {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 30px;
+  }
+  .social-link {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    color: rgba(200,214,224,0.4);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s, text-shadow 0.2s;
+    padding: 8px 0;
+    border-bottom: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  .social-link:hover {
+    color: var(--neon-cyan);
+    border-color: var(--neon-cyan);
+    text-shadow: 0 0 8px var(--neon-cyan);
+  }
+
+  footer {
+    text-align: center;
+    padding: 20px 40px 30px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 3px;
+    color: rgba(200,214,224,0.15);
+    position: relative;
+    z-index: 10;
+  }
+
+  /* ===== SCROLL REVEAL ===== */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== DIVIDER ===== */
+  .divider {
+    position: relative;
+    z-index: 10;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,245,255,0.15), transparent);
+    margin: 0 40px;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    nav { padding: 12px 20px; }
+    .nav-links { display: none; }
+    section { padding: 70px 20px; }
+    .about-grid { grid-template-columns: 1fr; gap: 32px; }
+    .meme-inner { grid-template-columns: 1fr; }
+    .meme-block { padding: 30px; }
+    .project-feature { padding: 30px; }
+    .hero-name { font-size: clamp(4rem, 18vw, 8rem); }
+    .strip-inner { gap: 30px; }
+  }
+
+  /* corner decoration */
+  .corner-decor {
+    position: absolute;
+    width: 20px; height: 20px;
+    border-color: var(--neon-cyan);
+    border-style: solid;
+    opacity: 0.4;
+  }
+  .corner-decor.tl { top: 0; left: 0; border-width: 1px 0 0 1px; }
+  .corner-decor.tr { top: 0; right: 0; border-width: 1px 1px 0 0; }
+  .corner-decor.bl { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
+  .corner-decor.br { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-trail"></div>
+<div class="grid-bg"></div>
+<div class="noise"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">AYM_BRR11</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero" style="padding-top:100px;max-width:100%;margin:0">
+  <div class="hero-inner">
+    <div class="hero-tag">&gt; INIT_SEQUENCE :: LOADED</div>
+    <h1 class="hero-name">
+      AYMAN<br>
+      <span class="glitch">RAHMAN</span>
+    </h1>
+    <p class="hero-sub">
+      Known in the wild as&nbsp;
+      <a href="https://www.instagram.com/ayman_da_memer" target="_blank" rel="noopener">@ayman_da_memer</a>
+      &nbsp;or just&nbsp;<strong style="color:var(--neon-cyan)">Ayman_brr11</strong>.
+      Creator. Coder. Memer. Somewhere in the middle of all three.
+    </p>
+    <div class="hero-cta">
+      <a href="#work" class="btn">See What I Do</a>
+      <a href="https://www.instagram.com/ayman_da_memer" target="_blank" rel="noopener" class="btn pink">Find Me Online</a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>SCROLL</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- STAT STRIP -->
+<div class="counter-strip">
+  <div class="strip-inner">
+    <div class="stat-item">
+      <span class="stat-num" data-target="79">0</span>
+      <span class="stat-label">Design Projects</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" data-target="20">0</span>
+      <span class="stat-label">Video Edits</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" data-target="2500">0</span>
+      <span class="stat-label">Meme Followers</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">∞</span>
+      <span class="stat-label">Caffeine Units</span>
+    </div>
+  </div>
+</div>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">GRAPHIC DESIGN</span>
+    <span class="marquee-item accent">✦</span>
+    <span class="marquee-item">VIDEO EDITING</span>
+    <span class="marquee-item accent">✦</span>
+    <span class="marquee-item">WEB DEV</span>
+    <span class="marquee-item accent">✦</span>
+    <span class="marquee-item">MEME CULTURE</span>
+    <span class="marquee-item accent">✦</span>
+    <span class="marquee-item">JERSEY DESIGN</span>
+    <span class="marquee-item accent">✦</span>
+    <span class="marquee-item">CLOTHING PAGES</span>
+    <span class="marquee-item accent">✦</span>
+    <span class="marquee-item">PASSION PROJECT</span>
+    <span class="marquee-item accent">✦</span>
+    <span class="marquee-item">GRAPHIC DESIGN</span>
+    <span class="marquee-item accent">✦</span>
+    <span class="marquee-item">VIDEO EDITING</span>
+    <span class="marquee-item accent">✦</span>
+    <span class="marquee-item">WEB DEV</span>
+    <span class="marquee-item accent">✦</span>
+    <span class="marquee-item">MEME CULTURE</span>
+    <span class="marquee-item accent">✦</span>
+    <span class="marquee-item">JERSEY DESIGN</span>
+    <span class="marquee-item accent">✦</span>
+    <span class="marquee-item">CLOTHING PAGES</span>
+    <span class="marquee-item accent">✦</span>
+    <span class="marquee-item">PASSION PROJECT</span>
+    <span class="marquee-item accent">✦</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">01 — About</div>
+  <h2 class="section-title reveal">WHO IS<br>THIS GUY</h2>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>
+        Hey. I'm <strong>Ayman</strong> — a creative with a keyboard and way too many ideas.
+        Most people find me through <strong>@ayman_da_memer</strong> on Instagram, some know me as
+        <strong>Ayman_brr11</strong>. Pick whichever.
+      </p>
+      <p>
+        I run a <strong>graphic design team</strong> that's done 79+ projects — posters, jersey designs,
+        clothing lines, business banners, the works. The feedback's been clean. We don't do mid.
+      </p>
+      <p>
+        There's also a <strong>video editing team</strong> in the mix — velocity edits, clothing page content,
+        school events. Not the most active thing right now but the portfolio speaks.
+      </p>
+      <p>
+        And yeah — I build websites. Been doing it for clothing pages, personal projects,
+        random stuff people ask for. Right now I'm cooking something bigger.
+      </p>
+    </div>
+    <div class="about-panel reveal" style="position:relative">
+      <div class="corner-decor tl"></div>
+      <div class="corner-decor tr"></div>
+      <div class="corner-decor bl"></div>
+      <div class="corner-decor br"></div>
+      <div class="info-row">
+        <span class="info-key">alias_01</span>
+        <span class="info-val">Ayman_brr11</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">alias_02</span>
+        <span class="info-val">Ayman_da_memer</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">role</span>
+        <span class="info-val">Creator / Dev</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">design.projects</span>
+        <span class="info-val">79+</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">edit.projects</span>
+        <span class="info-val">20+</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">meme.followers</span>
+        <span class="info-val">~2.5K</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">status</span>
+        <span class="info-val" style="color:#00ff88">ACTIVE</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- WHAT I DO -->
+<section id="work">
+  <div class="section-label">02 — What I Do</div>
+  <h2 class="section-title reveal">THE<br>WORK</h2>
+
+  <div class="work-grid reveal">
+
+    <div class="work-card">
+      <div class="card-icon c">GD</div>
+      <div class="card-title">Graphic Design</div>
+      <p class="card-body">
+        Posters. Jersey designs. Clothing graphics. Business banners. Formal outlet branding.
+        79+ projects with a team that actually knows what they're doing.
+        Satisfied clients, clean output, no fluff.
+      </p>
+      <span class="card-badge c">79+ Projects</span>
+    </div>
+
+    <div class="work-card">
+      <div class="card-icon p">VE</div>
+      <div class="card-title">Video Editing</div>
+      <p class="card-body">
+        Velocity edits, clothing page content, school events coverage.
+        The team's not grinding 24/7 but the work's solid when it drops.
+        20+ projects, mostly for real clients with real timelines.
+      </p>
+      <span class="card-badge p">20+ Projects</span>
+    </div>
+
+    <div class="work-card">
+      <div class="card-icon c">WD</div>
+      <div class="card-title">Web Dev</div>
+      <p class="card-body">
+        Built sites for clothing pages. Did some fun ones people asked for.
+        Currently deep in a niche social media passion project.
+        Frontend-first, code that doesn't just barely work.
+      </p>
+      <span class="card-badge c">In Progress</span>
+    </div>
+
+    <div class="work-card">
+      <div class="card-icon y">??</div>
+      <div class="card-title">Whatever's Next</div>
+      <p class="card-body">
+        Honestly I'm always cooking something. The list doesn't stop here.
+        If you've got something interesting — reach out.
+        Worst I say is no.
+      </p>
+      <span class="card-badge y">Open</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- MEME BLOCK -->
+<section id="projects" style="padding-bottom:0">
+  <div class="section-label">03 — The Meme Page</div>
+
+  <div class="meme-block reveal">
+    <div class="meme-inner">
+      <div class="meme-text">
+        <h3>@AYMAN_DA_MEMER</h3>
+        <p>
+          Look — before the websites and design work, there was a meme page.
+          And it actually popped off. <a href="https://www.instagram.com/ayman_da_memer" target="_blank" rel="noopener" style="color:var(--neon-pink);text-decoration:none;border-bottom:1px solid var(--neon-pink)">@ayman_da_memer</a>
+          on Instagram. Humorous, relatable content. Real audience. 
+          Not a ghost page with bought followers.
+          <br><br>
+          It's a core part of who I am online — the humor, the reach, the vibe.
+          The creative work stems from the same energy.
+        </p>
+      </div>
+      <div class="meme-count">
+        <span class="big">2.5K</span>
+        <span class="small">Followers</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PASSION PROJECT -->
+<section>
+  <div class="project-feature reveal">
+    <div class="corner-decor tl" style="border-color:var(--neon-yellow);opacity:0.4;width:24px;height:24px"></div>
+    <div class="corner-decor br" style="border-color:var(--neon-yellow);opacity:0.4;width:24px;height:24px"></div>
+    <h3>PASSION PROJECT</h3>
+    <div class="codename">[CODENAME: UNDISCLOSED // NICHE SOCIAL PLATFORM]</div>
+    <p>
+      Working with a group on something that doesn't exist yet — a social media built specifically for a
+      niche audience. Not another generic platform. Something tailored,
+      intentional, built for people who actually want it.
+      <br><br>
+      It's in progress. It's the biggest thing on the board right now.
+      More details when it's ready.
+    </p>
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      Active Development
+    </div>
+  </div>
+</section>
+
+<!-- TERMINAL -->
+<section style="padding-top:0">
+  <div class="section-label">04 — Stack / Skills</div>
+  <div class="terminal reveal">
+    <div class="terminal-bar">
+      <span class="dot r"></span>
+      <span class="dot y"></span>
+      <span class="dot g"></span>
+      <span class="terminal-title">SKILL_AUDIT.sh — ayman@brr11</span>
+    </div>
+    <div class="terminal-body">
+      <div class="t-line"><span class="prompt">$</span><span class="cmd">scan --category design</span></div>
+      <div class="t-line"><span class="out">  ↳ Adobe Photoshop &nbsp;&nbsp;&nbsp;&nbsp;</span><span class="ok">[ LOADED ]</span></div>
+      <div class="t-line"><span class="out">  ↳ Illustrator &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="ok">[ LOADED ]</span></div>
+      <div class="t-line"><span class="out">  ↳ Poster / Banner Design</span><span class="ok">[ 79+ RUNS ]</span></div>
+      <br>
+      <div class="t-line"><span class="prompt">$</span><span class="cmd">scan --category webdev</span></div>
+      <div class="t-line"><span class="out">  ↳ HTML / CSS / JS &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="ok">[ NATIVE ]</span></div>
+      <div class="t-line"><span class="out">  ↳ Responsive Design &nbsp;&nbsp;</span><span class="ok">[ LOADED ]</span></div>
+      <div class="t-line"><span class="out">  ↳ Passion Project &nbsp;&nbsp;&nbsp;&nbsp;</span><span class="warn">[ IN PROGRESS ]</span></div>
+      <br>
+      <div class="t-line"><span class="prompt">$</span><span class="cmd">scan --category video</span></div>
+      <div class="t-line"><span class="out">  ↳ Velocity Edits &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="ok">[ LOADED ]</span></div>
+      <div class="t-line"><span class="out">  ↳ Premiere / Cap Cut &nbsp;&nbsp;</span><span class="ok">[ LOADED ]</span></div>
+      <div class="t-line"><span class="out">  ↳ Team Maintenance &nbsp;&nbsp;&nbsp;</span><span class="warn">[ INCONSISTENT ]</span></div>
+      <br>
+      <div class="t-line"><span class="prompt">$</span><span class="cmd">scan --category other</span></div>
+      <div class="t-line"><span class="out">  ↳ Meme Fluency &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="ok">[ CRITICAL LEVEL ]</span></div>
+      <div class="t-line"><span class="out">  ↳ Audience Building &nbsp;&nbsp;</span><span class="ok">[ 2.5K organic ]</span></div>
+      <br>
+      <div class="t-line"><span class="prompt">$</span><span class="cmd">_<span class="blink"></span></span></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTACT -->
+<div class="contact-block" id="contact">
+  <div class="section-label" style="justify-content:center;margin-bottom:20px">05 — Let's Link</div>
+  <h2 class="reveal">GOT SOMETHING<br><span>INTERESTING?</span></h2>
+  <p class="reveal">DON'T JUST LURK. REACH OUT.</p>
+  <a href="https://www.instagram.com/ayman_da_memer" target="_blank" rel="noopener" class="btn pink" style="display:inline-block;text-decoration:none">Slide Into The DMs</a>
+  <div class="social-links reveal">
+    <a href="https://www.instagram.com/ayman_da_memer" target="_blank" rel="noopener" class="social-link">Instagram — @ayman_da_memer</a>
+  </div>
+</div>
+
+<footer>
+  AYMAN_RAHMAN // AYM_BRR11 // BUILT WITH RAW HTML + QUESTIONABLE DECISIONS //
+  <span style="color:var(--neon-cyan)">NO TEMPLATES WERE HARMED</span>
+</footer>
+
+<script>
+  // cursor
+  const cursor = document.getElementById('cursor');
+  const trail = document.getElementById('cursor-trail');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left  = e.clientX + 'px';
+    cursor.style.top   = e.clientY + 'px';
+    trail.style.left   = e.clientX + 'px';
+    trail.style.top    = e.clientY + 'px';
+  });
+
+  document.querySelectorAll('a, button, .work-card, .btn').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(2.5)';
+      cursor.style.background = 'var(--neon-pink)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+      cursor.style.background = 'var(--neon-cyan)';
+    });
+  });
+
+  // scroll reveal
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+  // counter animation
+  const counterObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const nums = entry.target.querySelectorAll('[data-target]');
+      nums.forEach(el => {
+        const target = parseInt(el.dataset.target);
+        const dur = 1200;
+        const step = 16;
+        const inc = target / (dur / step);
+        let cur = 0;
+        const t = setInterval(() => {
+          cur += inc;
+          if (cur >= target) { el.textContent = target + '+'; clearInterval(t); }
+          else el.textContent = Math.floor(cur);
+        }, step);
+      });
+      counterObs.unobserve(entry.target);
+    });
+  }, { threshold: 0.5 });
+
+  const strip = document.querySelector('.counter-strip');
+  if (strip) counterObs.observe(strip);
+
+  // random glitch flicker on hero bg occasionally
+  setInterval(() => {
+    if (Math.random() > 0.93) {
+      document.body.style.filter = 'brightness(1.1) hue-rotate(2deg)';
+      setTimeout(() => document.body.style.filter = '', 80);
+    }
+  }, 800);
+
+  // nav active section highlight
+  const sections = document.querySelectorAll('section[id], div[id="contact"]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+
+  const navObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(link => {
+          link.style.color = '';
+          link.style.textShadow = '';
+          if (link.getAttribute('href') === '#' + e.target.id) {
+            link.style.color = 'var(--neon-cyan)';
+            link.style.textShadow = '0 0 8px var(--neon-cyan)';
+          }
+        });
+      }
+    });
+  }, { threshold: 0.4 });
+
+  sections.forEach(s => navObs.observe(s));
+</script>
+</body>
+</html>
